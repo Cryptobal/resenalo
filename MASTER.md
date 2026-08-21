@@ -167,17 +167,20 @@ Trial 14 días sin tarjeta. Placa NFC incluida en plan anual. Ajustar tras prime
 - [x] Definición de producto, segmentos y roadmap (este documento)
 - [x] Mockups UI en Claude Design (pendiente: quitar selector de estrellas de la página pública)
 - [x] Repo GitHub creado (`Cryptobal/resenalo`)
-- [ ] F0 Fundaciones
-- [ ] Trámites día 1 (§8)
+- [x] F0 Fundaciones (código): monorepo pnpm (`apps/web`, `packages/db`, `packages/core`; sin `apps/shopify`), schema Prisma §5 + migración inicial, Auth.js v5 (magic link Resend + Google), onboarding de Organization, CI (typecheck/lint/tests)
+- [x] Neon: proyecto `resenalo` creado y migración `20260821120000_init` aplicada
+- [ ] F0 Deploy Vercel: importar este repo en Vercel (Root Directory = `apps/web`), pegar las vars de `.env.example` (Neon + `AUTH_SECRET` + Resend/Google). Esta sesión no tenía CLI/MCP de Vercel autenticado.
+- [ ] Trámites día 1 (§8) — los inicia el dueño, no el agente
 - [ ] F1 · [ ] F2 · [ ] F3 · [ ] F4
 
-**Próxima tarea:** iniciar F0 + trámites día 1 (§8). Al partir F1, importar el diseño al repo vía MCP (§15.6).
+**Próxima tarea:** trámites §8 en paralelo + importar el repo en Vercel. No empezar F1 hasta signup/login en producción. Al partir F1, importar el diseño al repo vía MCP (§15.6).
 
 ## 14. Changelog
 
 - **2026-08-21** — v1.0. Documento creado: visión, roadmap F0–F4, arquitectura, modelo de datos, cumplimiento, monetización. (Sesión de estrategia con Claude.)
 - **2026-08-21** — v1.1. Mockups listos en Claude Design; se fija el diseño como fuente de verdad visual y el flujo de importación por MCP (§15.6).
 - **2026-08-21** — v1.2. Link del diseño insertado; alcance del prototipo ampliado a 7 pantallas (sidebar completo navegable); repo `Cryptobal/resenalo` registrado.
+- **2026-08-21** — v1.3. F0 Fundaciones en código: monorepo pnpm, Prisma/Neon (schema §5 + primera migración), Auth.js v5 (Resend + Google), onboarding de Organization, CI GitHub Actions. Deploy Vercel queda pendiente de importar el repo en el dashboard.
 
 ## 15. Convenciones para Claude Code
 

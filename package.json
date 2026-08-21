@@ -1,0 +1,28 @@
+{
+  "name": "resenalo",
+  "private": true,
+  "packageManager": "pnpm@10.33.3",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @resenalo/web dev",
+    "build": "pnpm --filter @resenalo/web build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "db:generate": "pnpm --filter @resenalo/db generate",
+    "db:migrate": "pnpm --filter @resenalo/db migrate:deploy",
+    "db:studio": "pnpm --filter @resenalo/db studio",
+    "postinstall": "pnpm db:generate"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/engines",
+      "esbuild",
+      "prisma",
+      "sharp",
+      "unrs-resolver"
+    ]
+  }
+}

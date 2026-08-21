@@ -1,0 +1,370 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums — alineados con MASTER.md §5
+// ---------------------------------------------------------------------------
+
+enum OrgSegment {
+  ONLINE
+  PHYSICAL
+  BOTH
+}
+
+enum MembershipRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum ConnectionType {
+  JUMPSELLER
+  SHOPIFY
+  EMAIL_BCC
+  CSV
+  API
+}
+
+enum ConnectionStatus {
+  PENDING
+  ACTIVE
+  ERROR
+  DISCONNECTED
+}
+
+enum ReviewChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum ReviewRequestStatus {
+  SCHEDULED
+  SENT
+  CLICKED
+  COMPLETED
+  SUPPRESSED
+  FAILED
+}
+
+enum TemplateKind {
+  INVITE
+  REMINDER
+}
+
+enum ReviewSource {
+  GBP
+}
+
+enum SubscriptionProvider {
+  FLOW
+  SHOPIFY
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+  UNPAID
+}
+
+enum NfcKind {
+  QR
+  NFC
+}
+
+// ---------------------------------------------------------------------------
+// Auth.js v5 (Prisma Adapter)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts    Account[]
+  sessions    Session[]
+  memberships Membership[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ---------------------------------------------------------------------------
+// Dominio
+// ---------------------------------------------------------------------------
+
+model Organization {
+  id          String      @id @default(cuid())
+  name        String
+  slug        String      @unique
+  country     String      @default("CL")
+  segment     OrgSegment
+  trialEndsAt DateTime
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  memberships      Membership[]
+  locations        Location[]
+  connections      Connection[]
+  contacts         Contact[]
+  saleEvents       SaleEvent[]
+  reviewRequests   ReviewRequest[]
+  messageTemplates MessageTemplate[]
+  reviews          Review[]
+  subscription     Subscription?
+  nfcAssets        NfcAsset[]
+}
+
+model Membership {
+  id             String         @id @default(cuid())
+  organizationId String
+  userId         String
+  role           MembershipRole
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@index([organizationId])
+}
+
+model Location {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  googlePlaceId  String?
+  gbpAccountId   String?
+  reviewUrl      String?
+  isDefault      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reviewRequests ReviewRequest[]
+  reviews        Review[]
+  nfcAssets      NfcAsset[]
+
+  @@index([organizationId])
+}
+
+model Connection {
+  id             String           @id @default(cuid())
+  organizationId String
+  type           ConnectionType
+  status         ConnectionStatus @default(PENDING)
+  /// Credenciales cifradas en aplicación (nunca en texto plano).
+  credentials    String?
+  shopDomain     String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  saleEvents   SaleEvent[]
+
+  @@index([organizationId])
+  @@index([shopDomain])
+}
+
+model Contact {
+  id              String    @id @default(cuid())
+  organizationId  String
+  email           String?
+  phone           String?
+  name            String?
+  optedOutAt      DateTime?
+  lastRequestedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  saleEvents     SaleEvent[]
+  reviewRequests ReviewRequest[]
+
+  @@index([organizationId])
+  @@index([organizationId, email])
+  @@index([organizationId, phone])
+}
+
+model SaleEvent {
+  id              String    @id @default(cuid())
+  organizationId  String
+  connectionId    String
+  contactId       String
+  externalOrderId String
+  amount          Decimal?  @db.Decimal(12, 2)
+  fulfilledAt     DateTime
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connection   Connection   @relation(fields: [connectionId], references: [id], onDelete: Restrict)
+  contact      Contact      @relation(fields: [contactId], references: [id], onDelete: Restrict)
+
+  @@unique([connectionId, externalOrderId])
+  @@index([organizationId])
+  @@index([contactId])
+}
+
+model ReviewRequest {
+  id             String              @id @default(cuid())
+  organizationId String
+  contactId      String
+  locationId     String
+  channel        ReviewChannel       @default(EMAIL)
+  status         ReviewRequestStatus @default(SCHEDULED)
+  scheduledAt    DateTime
+  sentAt         DateTime?
+  clickedAt      DateTime?
+  reminderAt     DateTime?
+  reminderSentAt DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contact      Contact      @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  location     Location     @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([status, scheduledAt])
+  @@index([contactId])
+  @@index([locationId])
+}
+
+model MessageTemplate {
+  id             String       @id @default(cuid())
+  organizationId String
+  kind           TemplateKind
+  subject        String
+  body           String
+  locale         String       @default("es-CL")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, kind, locale])
+  @@index([organizationId])
+}
+
+model Review {
+  id             String       @id @default(cuid())
+  organizationId String
+  locationId     String
+  source         ReviewSource
+  externalId     String
+  rating         Int
+  text           String?
+  author         String
+  publishedAt    DateTime
+  reply          String?
+  repliedAt      DateTime?
+  aiDraft        String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location     Location     @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  @@unique([source, externalId])
+  @@index([organizationId])
+  @@index([locationId])
+  @@index([publishedAt])
+}
+
+model Subscription {
+  id               String               @id @default(cuid())
+  organizationId   String               @unique
+  provider         SubscriptionProvider
+  plan             String
+  status           SubscriptionStatus
+  currentPeriodEnd DateTime
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  source      String
+  externalId  String
+  payload     Json
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  error       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([source, externalId])
+  @@index([receivedAt])
+}
+
+model NfcAsset {
+  id             String   @id @default(cuid())
+  organizationId String
+  locationId     String
+  code           String   @unique
+  kind           NfcKind
+  scans          Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location     Location     @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([locationId])
+}
