@@ -14,8 +14,7 @@ packages/db/generated
 # next
 .next
 out
-apps/web/.next
-apps/web/next-env.d.ts
+next-env.d.ts
 
 # vercel
 .vercel

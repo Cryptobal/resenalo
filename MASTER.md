@@ -68,8 +68,8 @@ Un mismo motor sirve a ambos: lo único que cambia es **cómo entra el contacto*
 
 **Estructura (monorepo pnpm):**
 ```
-/apps/web        → Next.js 15: panel, páginas públicas /r/[slug], API, webhooks Jumpseller/BCC, cron
-/apps/shopify    → App Shopify (template oficial): OAuth, webhooks GDPR, Billing, UI embebida mínima
+/app             → Next.js 15 App Router (panel, páginas públicas, API). Vive en la raíz porque el proyecto Vercel está ligado al repo root (`rootDirectory` no es una key válida de vercel.json).
+/apps/shopify    → App Shopify (F2, template oficial): OAuth, webhooks GDPR, Billing, UI embebida mínima
 /packages/db     → Prisma schema + client (compartido)
 /packages/core   → Lógica de dominio: scheduling, supresiones, plantillas, ingesta (testeada)
 ```
@@ -167,9 +167,9 @@ Trial 14 días sin tarjeta. Placa NFC incluida en plan anual. Ajustar tras prime
 - [x] Definición de producto, segmentos y roadmap (este documento)
 - [x] Mockups UI en Claude Design (pendiente: quitar selector de estrellas de la página pública)
 - [x] Repo GitHub creado (`Cryptobal/resenalo`)
-- [x] F0 Fundaciones (código): monorepo pnpm (`apps/web`, `packages/db`, `packages/core`; sin `apps/shopify`), schema Prisma §5 + migración inicial, Auth.js v5 (magic link Resend + Google), onboarding de Organization, CI (typecheck/lint/tests)
+- [x] F0 Fundaciones (código): monorepo pnpm (Next.js en la raíz, `packages/db`, `packages/core`; sin `apps/shopify`), schema Prisma §5 + migración inicial, Auth.js v5 (magic link Resend + Google), onboarding de Organization, CI (typecheck/lint/tests)
 - [x] Neon: proyecto `resenalo` creado y migración `20260821120000_init` aplicada
-- [x] F0 Deploy Vercel (repo): `vercel.json` en la raíz (framework Next.js, `pnpm vercel-build`). El proyecto Git ya está importado; pegar vars de `.env.example` en el dashboard (Neon + `AUTH_SECRET` + Resend/Google). `pnpm db:migrate` es un paso aparte, no el build de preview.
+- [x] F0 Deploy Vercel (repo): Next.js en la raíz + `vercel.json` (`framework: nextjs`). El proyecto Git ya está importado; pegar vars de `.env.example` en el dashboard (Neon + `AUTH_SECRET` + Resend/Google). `pnpm db:migrate` es un paso aparte, no el build de preview.
 - [ ] Trámites día 1 (§8) — los inicia el dueño, no el agente
 - [ ] F1 · [ ] F2 · [ ] F3 · [ ] F4
 
@@ -181,7 +181,7 @@ Trial 14 días sin tarjeta. Placa NFC incluida en plan anual. Ajustar tras prime
 - **2026-08-21** — v1.1. Mockups listos en Claude Design; se fija el diseño como fuente de verdad visual y el flujo de importación por MCP (§15.6).
 - **2026-08-21** — v1.2. Link del diseño insertado; alcance del prototipo ampliado a 7 pantallas (sidebar completo navegable); repo `Cryptobal/resenalo` registrado.
 - **2026-08-21** — v1.3. F0 Fundaciones en código: monorepo pnpm, Prisma/Neon (schema §5 + primera migración), Auth.js v5 (Resend + Google), onboarding de Organization, CI GitHub Actions. Deploy Vercel queda pendiente de importar el repo en el dashboard.
-- **2026-08-22** — v1.4. Fix preview Vercel: el build de Next ya no corre `prisma migrate deploy`; `vercel.json` en la raíz declara Next.js y `pnpm vercel-build` deja `.next` donde el builder lo busca.
+- **2026-08-22** — v1.4. Fix preview Vercel: Next.js pasa de `apps/web` a la raíz (el proyecto Vercel tiene Root Directory vacío y `rootDirectory` no es válido en vercel.json). El build ya no corre `prisma migrate deploy`.
 
 ## 15. Convenciones para Claude Code
 
