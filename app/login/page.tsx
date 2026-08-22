@@ -1,0 +1,35 @@
+import { LoginForm } from "@/app/login/login-form";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
+
+const ERROR_MESSAGES: Record<string, string> = {
+  EmailRequired: "Ingresa un correo válido.",
+  Configuration: "Auth no está configurado. Revisa AUTH_SECRET y las keys de Resend/Google.",
+  AccessDenied: "Acceso denegado.",
+  Verification: "El enlace es inválido o ya se usó. Pide uno nuevo.",
+  OAuthAccountNotLinked:
+    "Ese correo ya está asociado a otro método de acceso. Entra con el mismo método de siempre.",
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const session = await auth();
+  if (session?.user) {
+    redirect("/dashboard");
+  }
+
+  const { error } = await searchParams;
+  const message = error ? (ERROR_MESSAGES[error] ?? "No se pudo iniciar sesión. Inténtalo de nuevo.") : null;
+  const googleEnabled = Boolean(
+    process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
+  );
+
+  return (
+    <div className="flex min-h-screen items-center justify-center px-4 py-12">
+      <LoginForm error={message} googleEnabled={googleEnabled} />
+    </div>
+  );
+}
