@@ -169,11 +169,11 @@ Trial 14 días sin tarjeta. Placa NFC incluida en plan anual. Ajustar tras prime
 - [x] Repo GitHub creado (`Cryptobal/resenalo`)
 - [x] F0 Fundaciones (código): monorepo pnpm (Next.js en la raíz, `packages/db`, `packages/core`; sin `apps/shopify`), schema Prisma §5 + migración inicial, Auth.js v5 (magic link Resend + Google), onboarding de Organization, CI (typecheck/lint/tests)
 - [x] Neon: proyecto `resenalo` creado y migración `20260821120000_init` aplicada
-- [x] F0 Deploy Vercel (repo): Next.js en la raíz + `vercel.json` (`framework: nextjs`). El proyecto Git ya está importado; pegar vars de `.env.example` en el dashboard (Neon + `AUTH_SECRET` + Resend/Google). `pnpm db:migrate` es un paso aparte, no el build de preview.
+- [x] F0 Deploy Vercel (repo): Next.js en la raíz + `vercel.json` (`framework: nextjs`). Dominio `www.resenalo.cl` en Vercel. Auth.js: Google OAuth es opcional (el login oculta el botón si faltan keys). Pendiente: `AUTH_SECRET` + `RESEND_API_KEY`/`AUTH_RESEND_KEY` en Vercel y DNS Resend (el dominio usa nameservers Cloudflare, no Vercel DNS).
 - [ ] Trámites día 1 (§8) — los inicia el dueño, no el agente
 - [ ] F1 · [ ] F2 · [ ] F3 · [ ] F4
 
-**Próxima tarea:** trámites §8 en paralelo + pegar vars de `.env.example` en Vercel. No empezar F1 hasta signup/login en producción. Al partir F1, importar el diseño al repo vía MCP (§15.6).
+**Próxima tarea:** `AUTH_SECRET` + `RESEND_API_KEY` en Vercel (production/preview) y registros DNS Resend en Cloudflare para `resenalo.cl`. No empezar F1 hasta signup/login en producción. Al partir F1, importar el diseño al repo vía MCP (§15.6).
 
 ## 14. Changelog
 
@@ -182,6 +182,7 @@ Trial 14 días sin tarjeta. Placa NFC incluida en plan anual. Ajustar tras prime
 - **2026-08-21** — v1.2. Link del diseño insertado; alcance del prototipo ampliado a 7 pantallas (sidebar completo navegable); repo `Cryptobal/resenalo` registrado.
 - **2026-08-21** — v1.3. F0 Fundaciones en código: monorepo pnpm, Prisma/Neon (schema §5 + primera migración), Auth.js v5 (Resend + Google), onboarding de Organization, CI GitHub Actions. Deploy Vercel queda pendiente de importar el repo en el dashboard.
 - **2026-08-22** — v1.4. Fix preview Vercel: Next.js pasa de `apps/web` a la raíz (el proyecto Vercel tiene Root Directory vacío y `rootDirectory` no es válido en vercel.json). El build ya no corre `prisma migrate deploy`.
+- **2026-08-22** — v1.5. Google OAuth opcional en el login (solo magic link si faltan keys). Auth.js acepta `RESEND_API_KEY` además de `AUTH_RESEND_KEY`.
 
 ## 15. Convenciones para Claude Code
 
