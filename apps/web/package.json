@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "pnpm --filter @resenalo/db generate && pnpm --filter @resenalo/db migrate:deploy && next build --turbopack",
+    "build": "pnpm --filter @resenalo/db generate && next build --turbopack",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit"

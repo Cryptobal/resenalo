@@ -169,11 +169,11 @@ Trial 14 días sin tarjeta. Placa NFC incluida en plan anual. Ajustar tras prime
 - [x] Repo GitHub creado (`Cryptobal/resenalo`)
 - [x] F0 Fundaciones (código): monorepo pnpm (`apps/web`, `packages/db`, `packages/core`; sin `apps/shopify`), schema Prisma §5 + migración inicial, Auth.js v5 (magic link Resend + Google), onboarding de Organization, CI (typecheck/lint/tests)
 - [x] Neon: proyecto `resenalo` creado y migración `20260821120000_init` aplicada
-- [ ] F0 Deploy Vercel: importar este repo en Vercel (Root Directory = `apps/web`), pegar las vars de `.env.example` (Neon + `AUTH_SECRET` + Resend/Google). Esta sesión no tenía CLI/MCP de Vercel autenticado.
+- [x] F0 Deploy Vercel (repo): `vercel.json` en la raíz (framework Next.js, `pnpm vercel-build`). El proyecto Git ya está importado; pegar vars de `.env.example` en el dashboard (Neon + `AUTH_SECRET` + Resend/Google). `pnpm db:migrate` es un paso aparte, no el build de preview.
 - [ ] Trámites día 1 (§8) — los inicia el dueño, no el agente
 - [ ] F1 · [ ] F2 · [ ] F3 · [ ] F4
 
-**Próxima tarea:** trámites §8 en paralelo + importar el repo en Vercel. No empezar F1 hasta signup/login en producción. Al partir F1, importar el diseño al repo vía MCP (§15.6).
+**Próxima tarea:** trámites §8 en paralelo + pegar vars de `.env.example` en Vercel. No empezar F1 hasta signup/login en producción. Al partir F1, importar el diseño al repo vía MCP (§15.6).
 
 ## 14. Changelog
 
@@ -181,6 +181,7 @@ Trial 14 días sin tarjeta. Placa NFC incluida en plan anual. Ajustar tras prime
 - **2026-08-21** — v1.1. Mockups listos en Claude Design; se fija el diseño como fuente de verdad visual y el flujo de importación por MCP (§15.6).
 - **2026-08-21** — v1.2. Link del diseño insertado; alcance del prototipo ampliado a 7 pantallas (sidebar completo navegable); repo `Cryptobal/resenalo` registrado.
 - **2026-08-21** — v1.3. F0 Fundaciones en código: monorepo pnpm, Prisma/Neon (schema §5 + primera migración), Auth.js v5 (Resend + Google), onboarding de Organization, CI GitHub Actions. Deploy Vercel queda pendiente de importar el repo en el dashboard.
+- **2026-08-22** — v1.4. Fix preview Vercel: el build de Next ya no corre `prisma migrate deploy`; `vercel.json` en la raíz declara Next.js y `pnpm vercel-build` deja `.next` donde el builder lo busca.
 
 ## 15. Convenciones para Claude Code
 

@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "pnpm --filter @resenalo/web dev",
     "build": "pnpm --filter @resenalo/web build",
+    "vercel-build": "pnpm --filter @resenalo/web build && rm -rf .next && cp -a apps/web/.next .next",
     "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
@@ -15,6 +16,11 @@
     "db:migrate": "pnpm --filter @resenalo/db migrate:deploy",
     "db:studio": "pnpm --filter @resenalo/db studio",
     "postinstall": "pnpm db:generate"
+  },
+  "dependencies": {
+    "next": "15.5.23",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
