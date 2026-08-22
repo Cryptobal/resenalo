@@ -1,6 +1,7 @@
 "use server";
 
 import { signIn, signOut } from "@/auth";
+import { isGoogleAuthEnabled } from "@/lib/auth-env";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 
@@ -24,6 +25,10 @@ export async function sendMagicLink(formData: FormData) {
 }
 
 export async function signInWithGoogle() {
+  if (!isGoogleAuthEnabled()) {
+    redirect("/login?error=GoogleDisabled");
+  }
+
   try {
     await signIn("google", { redirectTo: "/dashboard" });
   } catch (error) {

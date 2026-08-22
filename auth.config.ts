@@ -1,10 +1,10 @@
+import { getAuthEmailFrom, getResendApiKey, isGoogleAuthEnabled } from "@/lib/auth-env";
 import type { NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
 
-const googleConfigured = Boolean(
-  process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
-);
+const googleConfigured = isGoogleAuthEnabled();
+const resendApiKey = getResendApiKey();
 
 export const authConfig = {
   trustHost: true,
@@ -22,8 +22,12 @@ export const authConfig = {
         ]
       : []),
     Resend({
-      from: process.env.AUTH_EMAIL_FROM ?? "Reseñalo <noreply@resenalo.cl>",
+      apiKey: resendApiKey ?? "",
+      from: getAuthEmailFrom(),
       sendVerificationRequest: async ({ identifier, url, provider }) => {
+        if (!provider.apiKey) {
+          throw new Error("Falta AUTH_RESEND_KEY o RESEND_API_KEY");
+        }
         const response = await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: {
